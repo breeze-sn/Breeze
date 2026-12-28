@@ -35,6 +35,10 @@ A small, third-person exploration game set in a quiet, dreamy natural landscape.
 | Hold right mouse button and move | Orbit camera |
 | E | Interact (interaction pass planned) |
 
+## Browser build
+
+The GitHub Actions workflow exports the project for the web using the matching Godot 4.3 engine and export templates. Generated files are committed under `web/` for Vercel to serve. Export runs on a standard Ubuntu runner without a container image.
+
 ## Current prototype
 
 This is an early procedural greybox and art-direction prototype, not a finished game. Terrain, vegetation, water and the landmark are generated from GDScript at runtime. The first milestone is one small, polished meadow that feels good to explore.
