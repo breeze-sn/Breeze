@@ -66,7 +66,7 @@ func _height(x: float, z: float) -> float:
     var broad := terrain_noise.get_noise_2d(x * 0.035, z * 0.035) * 2.4
     var small := terrain_noise.get_noise_2d(x * 0.11 + 90.0, z * 0.11) * 0.32
     var lake_basin := Vector2(x - 12.0, z + 5.0).length()
-    var basin := -max(0.0, 1.0 - lake_basin / 15.0) * 1.7
+    var basin: float = -maxf(0.0, 1.0 - lake_basin / 15.0) * 1.7
     return broad + small + basin
 
 func _create_terrain() -> void:
