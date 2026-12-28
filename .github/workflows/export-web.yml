@@ -3,6 +3,8 @@ name: Export Godot Web Build
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'web/**'
   workflow_dispatch:
 
 permissions:
@@ -12,7 +14,7 @@ jobs:
   export-web:
     runs-on: ubuntu-latest
     container:
-      image: barichello/godot-ci:4.3.0
+      image: barichello/godot-ci:4.3
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
