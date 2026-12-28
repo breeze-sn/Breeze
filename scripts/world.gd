@@ -49,6 +49,8 @@ func _setup_environment() -> void:
 
 func _setup_materials() -> void:
     grass_material = _mat("#91a982", 1.0)
+    # Keep the procedural meadow visible even if browser/GPU face winding differs.
+    grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
     flower_materials = [
         _mat("#f1ead8", 0.9),
         _mat("#d9c8c2", 0.9),
