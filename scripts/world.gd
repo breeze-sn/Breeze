@@ -100,9 +100,12 @@ func _create_terrain() -> void:
     add_child(body)
 
 func _add_terrain_triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
-    st.set_uv(Vector2(a.x, a.z)); st.add_vertex(a)
-    st.set_uv(Vector2(b.x, b.z)); st.add_vertex(b)
+    # Godot's terrain surface faces upward when vertices are submitted in this winding order.
+    # The previous order generated downward-facing normals, so the meadow could disappear
+    # under back-face culling in the browser renderer.
     st.set_uv(Vector2(c.x, c.z)); st.add_vertex(c)
+    st.set_uv(Vector2(b.x, b.z)); st.add_vertex(b)
+    st.set_uv(Vector2(a.x, a.z)); st.add_vertex(a)
 
 func _create_lake() -> void:
     var water := MeshInstance3D.new()
