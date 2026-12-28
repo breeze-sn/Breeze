@@ -13,30 +13,32 @@ permissions:
 jobs:
   export-web:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Import project resources
-        run: godot --headless --editor --path . --import
-
-      - name: Install matching Godot export templates
+      - name: Install Godot 4.3 and Web export templates
+        shell: bash
         run: |
-          apt-get update && apt-get install -y curl unzip
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y wget unzip
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install -m 0755 /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/godot-templates.tpz
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
-          curl -L --fail --silent --show-error https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -o /tmp/godot-templates.tpz
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp -R /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          godot --version
+
+      - name: Import project resources
+        run: godot --headless --editor --path . --import
 
       - name: Export browser build
         run: |
           mkdir -p web
           godot --headless --path . --export-release "Web" web/index.html
-
-      - name: Mark workspace as safe for Git
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Keep generated web build in repository
         uses: stefanzweifel/git-auto-commit-action@v5
