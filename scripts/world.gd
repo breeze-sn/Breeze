@@ -65,8 +65,8 @@ func _mat(color: String, roughness: float = 0.9) -> StandardMaterial3D:
     return m
 
 func _height(x: float, z: float) -> float:
-    var broad := terrain_noise.get_noise_2d(x * 0.035, z * 0.035) * 2.4
-    var small := terrain_noise.get_noise_2d(x * 0.11 + 90.0, z * 0.11) * 0.32
+    var broad := terrain_noise.get_noise_2d(x * 0.035, z * 0.035) * 4.8
+    var small := terrain_noise.get_noise_2d(x * 0.11 + 90.0, z * 0.11) * 0.65
     var lake_basin := Vector2(x - 12.0, z + 5.0).length()
     var basin: float = -maxf(0.0, 1.0 - lake_basin / 15.0) * 1.7
     return broad + small + basin
@@ -86,6 +86,30 @@ func _create_terrain() -> void:
             _add_terrain_triangle(st, Vector3(x1, _height(x1,z0), z0), Vector3(x1, _height(x1,z1), z1), Vector3(x0, _height(x0,z1), z1))
     st.generate_normals()
     var mesh := st.commit()
+
+    # Reliable visible ground plane beneath the sculpted terrain. This also prevents
+    # a blank sky/horizon if a mobile WebGL driver drops the procedural surface.
+    var ground := MeshInstance3D.new()
+    ground.name = "GroundFallback"
+    var ground_mesh := PlaneMesh.new()
+    ground_mesh.size = Vector2(WORLD_SIZE + 30.0, WORLD_SIZE + 30.0)
+    ground.mesh = ground_mesh
+    ground.position.y = -2.8
+    var ground_mat := _mat("#91a982", 1.0)
+    ground_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    ground.material_override = ground_mat
+    add_child(ground)
+
+    var ground_body := StaticBody3D.new()
+    ground_body.name = "GroundFallbackCollision"
+    var ground_collision := CollisionShape3D.new()
+    var ground_shape := BoxShape3D.new()
+    ground_shape.size = Vector3(WORLD_SIZE + 30.0, 0.5, WORLD_SIZE + 30.0)
+    ground_collision.shape = ground_shape
+    ground_collision.position.y = -3.05
+    ground_body.add_child(ground_collision)
+    add_child(ground_body)
+
     var terrain := MeshInstance3D.new()
     terrain.name = "RollingMeadow"
     terrain.mesh = mesh
