@@ -9,7 +9,7 @@ extends CharacterBody3D
 
 var pivot: Node3D
 var camera: Camera3D
-var pitch := -0.18
+var pitch := -0.28
 
 func _ready() -> void:
     add_to_group("player")
@@ -59,10 +59,14 @@ func _make_camera() -> void:
     var spring := SpringArm3D.new()
     spring.spring_length = 6.0
     spring.margin = 0.25
+    # The character faces -Z. Rotate the arm so its camera sits behind the character (+Z).
+    spring.rotation.y = PI
     pivot.add_child(spring)
 
     camera = Camera3D.new()
     camera.position = Vector3.ZERO
+    # Counter-rotate the camera so it still looks toward the world in front of the character.
+    camera.rotation.y = PI
     camera.fov = 62.0
     camera.current = true
     spring.add_child(camera)
@@ -72,7 +76,7 @@ func _unhandled_input(event: InputEvent) -> void:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if event.pressed else Input.MOUSE_MODE_VISIBLE
     elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         pivot.rotation.y -= event.relative.x * mouse_sensitivity
-        pitch = clamp(pitch - event.relative.y * mouse_sensitivity, -0.65, 0.2)
+        pitch = clamp(pitch - event.relative.y * mouse_sensitivity, -0.75, 0.25)
         pivot.rotation.x = pitch
     elif event.is_action_pressed("interact"):
         _interact()
