@@ -59,14 +59,10 @@ func _make_camera() -> void:
     var spring := SpringArm3D.new()
     spring.spring_length = 6.0
     spring.margin = 0.25
-    # The character faces -Z. Rotate the arm so its camera sits behind the character (+Z).
-    spring.rotation.y = PI
     pivot.add_child(spring)
 
     camera = Camera3D.new()
     camera.position = Vector3.ZERO
-    # Counter-rotate the camera so it still looks toward the world in front of the character.
-    camera.rotation.y = PI
     camera.fov = 62.0
     camera.current = true
     spring.add_child(camera)
