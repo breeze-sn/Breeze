@@ -9,7 +9,7 @@ extends CharacterBody3D
 
 var pivot: Node3D
 var camera: Camera3D
-var pitch := -0.28
+var pitch := 0.22
 
 func _ready() -> void:
     add_to_group("player")
