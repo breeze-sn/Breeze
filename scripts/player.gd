@@ -9,7 +9,7 @@ extends CharacterBody3D
 
 var pivot: Node3D
 var camera: Camera3D
-var pitch := 0.22
+var pitch := -0.38
 
 func _ready() -> void:
     add_to_group("player")
@@ -54,10 +54,11 @@ func _make_visual() -> void:
 func _make_camera() -> void:
     pivot = Node3D.new()
     pivot.position = Vector3(0, 1.45, 0)
+    pivot.rotation.x = pitch
     add_child(pivot)
 
     var spring := SpringArm3D.new()
-    spring.spring_length = 6.0
+    spring.spring_length = 8.0
     spring.margin = 0.25
     pivot.add_child(spring)
 
