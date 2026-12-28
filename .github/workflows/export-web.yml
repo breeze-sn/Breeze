@@ -1,0 +1,32 @@
+name: Export Godot Web Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export-web:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Import project resources
+        run: godot --headless --editor --path . --import
+
+      - name: Export browser build
+        run: |
+          mkdir -p web
+          godot --headless --path . --export-release "Web" web/index.html
+
+      - name: Keep generated web build in repository
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Build browser version of Breeze"
+          file_pattern: web/*
