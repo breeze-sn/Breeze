@@ -24,6 +24,7 @@ jobs:
 
       - name: Install matching Godot export templates
         run: |
+          apt-get update && apt-get install -y curl unzip
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
           curl -L --fail --silent --show-error https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -o /tmp/godot-templates.tpz
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
